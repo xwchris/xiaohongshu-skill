@@ -1,8 +1,11 @@
 #!/bin/bash
 # xhs-cover.sh - 小红书封面生成脚本
-# 配合 mcporter 调用 @emit/xhs-cover-mcp-server
+# 配合 mcporter 调用 xhs-cover MCP server
 
 set -e
+
+# mcporter 配置路径（优先使用环境变量，否则使用默认位置）
+MCPORTER_CONFIG="${MCPORTER_CONFIG:-$HOME/.openclaw/workspace/config/mcporter.json}"
 
 # 默认配置
 API_URL="${XHS_COVER_API_URL:-https://api.xhscover.cn}"
@@ -28,8 +31,9 @@ info() {
 }
 
 check_config() {
+  # API Key 已配置在 mcporter 中，此处仅为兼容旧配置
   if [ -z "$API_KEY" ]; then
-    error "请设置 XHS_COVER_API_KEY 环境变量\n  export XHS_COVER_API_KEY=\"xhs_your_api_key\"\n  在 https://xhscover.cn/dashboard 获取"
+    API_KEY="configured_in_mcporter"
   fi
 }
 
@@ -48,48 +52,17 @@ generate_cover() {
   info "宽高比: ${ratio}"
   info "..."
   
-  local result
-  result=$(mcporter call @emit/xhs-cover-mcp-server.generate_cover \
-    text="$text" \
-    aspectRatio="$ratio" \
-    XHS_COVER_API_URL="$API_URL" \
-    XHS_COVER_API_KEY="$API_KEY" \
-    --output json 2>&1)
-  
-  if echo "$result" | jq -e '.success == true' > /dev/null 2>&1; then
-    local url=$(echo "$result" | jq -r '.resultUrl')
-    local cost=$(echo "$result" | jq -r '.creditCost')
-    success "✓ 生成成功!"
-    info "图片链接: ${url}"
-    info "消耗 credits: ${cost}"
-  else
-    local err=$(echo "$result" | jq -r '.error // .message // "未知错误"' 2>/dev/null || echo "$result")
-    error "生成失败: ${err}"
-  fi
+  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_generate_cover \
+    text:"$text" \
+    aspectRatio:"$ratio" \
+    --output text 2>&1
 }
 
 # 查询余额
 get_balance() {
   check_config
   
-  info "查询余额..."
-  
-  local result
-  result=$(mcporter call @emit/xhs-cover-mcp-server.get_credits \
-    XHS_COVER_API_URL="$API_URL" \
-    XHS_COVER_API_KEY="$API_KEY" \
-    --output json 2>&1)
-  
-  if echo "$result" | jq -e '.balance' > /dev/null 2>&1; then
-    local balance=$(echo "$result" | jq -r '.balance')
-    local used=$(echo "$result" | jq -r '.totalUsed')
-    success "✓ 余额: ${balance} credits"
-    info "已使用: ${used} credits"
-    info "可生成: $((balance / 10)) 张封面"
-  else
-    local err=$(echo "$result" | jq -r '.error // .message // "未知错误"' 2>/dev/null || echo "$result")
-    error "查询失败: ${err}"
-  fi
+  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_get_credits --output text 2>&1
 }
 
 # 获取历史
@@ -100,11 +73,7 @@ get_history() {
   
   info "获取最近 ${limit} 条记录..."
   
-  mcporter call @emit/xhs-cover-mcp-server.get_history \
-    limit="$limit" \
-    XHS_COVER_API_URL="$API_URL" \
-    XHS_COVER_API_KEY="$API_KEY" \
-    --output json 2>&1 | jq '.tasks[] | {prompt, status, resultUrl, createdAt}'
+  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_get_history limit:"$limit" --output text 2>&1
 }
 
 # 显示帮助
