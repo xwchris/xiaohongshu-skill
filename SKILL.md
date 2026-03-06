@@ -1,6 +1,6 @@
 ---
 name: xhs-cover
-version: 1.0.2
+version: 1.0.3
 description: 生成小红书风格封面图片。使用场景：(1) 用户要求生成小红书封面 (2) 用户要求生成社交媒体封面图 (3) 用户为笔记/文章生成配图 (4) 用户询问 credit 余额或生成历史。
 requires:
   binaries:
@@ -29,39 +29,12 @@ sendsDataTo:
 
 ## 快速配置
 
-### 1. 安装 mcporter
-
 ```bash
+# 1. 安装 mcporter
 npm i -g mcporter
-```
 
-### 2. 配置 MCP Server
-
-在您的 `mcporter.json` 中添加以下配置（通常位于 `~/.openclaw/workspace/config/mcporter.json` 或当前目录的 `config/mcporter.json`）：
-
-```json
-{
-  "mcpServers": {
-    "xhs-cover": {
-      "command": "npx",
-      "args": ["-y", "@emit/xhs-cover-mcp-server"],
-      "env": {
-        "XHS_COVER_API_URL": "https://api.xhscover.cn",
-        "XHS_COVER_API_KEY": "xhs_your_api_key"
-      }
-    }
-  }
-}
-```
-
-在 [xhscover.cn/dashboard](https://xhscover.cn/dashboard) 获取您的 API Key。
-
-### 3. 设置配置路径（可选）
-
-如果您的 mcporter.json 不在默认位置，可以设置环境变量：
-
-```bash
-export MCPORTER_CONFIG="/path/to/your/mcporter.json"
+# 2. 设置 API Key
+export XHS_COVER_API_KEY="xhs_your_api_key"  # 在 xhscover.cn/dashboard 获取
 ```
 
 ## 快速使用
@@ -87,7 +60,10 @@ export MCPORTER_CONFIG="/path/to/your/mcporter.json"
 
 | 变量 | 说明 | 默认值 |
 |------|------|--------|
-| `MCPORTER_CONFIG` | mcporter 配置文件路径 | `~/.openclaw/workspace/config/mcporter.json` |
+| `XHS_COVER_API_URL` | API 地址 | https://api.xhscover.cn |
+| `XHS_COVER_API_KEY` | API 密钥 | 无（必填） |
+
+在 [xhscover.cn/dashboard](https://xhscover.cn/dashboard) 获取您的 API Key。
 
 ## 宽高比选项
 
@@ -100,7 +76,7 @@ export MCPORTER_CONFIG="/path/to/your/mcporter.json"
 
 ## 数据流向
 
-本技能通过 mcporter 调用 `@emit/xhs-cover-mcp-server` MCP 服务，该服务会将您的：
+本技能通过 mcporter ad-hoc 模式调用 `@emit/xhs-cover-mcp-server` MCP 服务，该服务会将您的：
 - 封面文案
 - API Key
 

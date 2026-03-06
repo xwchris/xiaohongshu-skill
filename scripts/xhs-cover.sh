@@ -1,11 +1,8 @@
 #!/bin/bash
 # xhs-cover.sh - 小红书封面生成脚本
-# 配合 mcporter 调用 xhs-cover MCP server
+# 使用 mcporter ad-hoc 模式调用 MCP server
 
 set -e
-
-# mcporter 配置路径（优先使用环境变量，否则使用默认位置）
-MCPORTER_CONFIG="${MCPORTER_CONFIG:-$HOME/.openclaw/workspace/config/mcporter.json}"
 
 # 默认配置
 API_URL="${XHS_COVER_API_URL:-https://api.xhscover.cn}"
@@ -31,9 +28,8 @@ info() {
 }
 
 check_config() {
-  # API Key 已配置在 mcporter 中，此处仅为兼容旧配置
   if [ -z "$API_KEY" ]; then
-    API_KEY="configured_in_mcporter"
+    error "请设置 XHS_COVER_API_KEY 环境变量\n  export XHS_COVER_API_KEY=\"xhs_your_api_key\"\n  在 https://xhscover.cn/dashboard 获取"
   fi
 }
 
@@ -52,7 +48,13 @@ generate_cover() {
   info "宽高比: ${ratio}"
   info "..."
   
-  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_generate_cover \
+  mcporter call \
+    --stdio "npx" \
+    --stdio-arg "-y" \
+    --stdio-arg "@emit/xhs-cover-mcp-server" \
+    --env "XHS_COVER_API_URL=$API_URL" \
+    --env "XHS_COVER_API_KEY=$API_KEY" \
+    xhs_generate_cover \
     text:"$text" \
     aspectRatio:"$ratio" \
     --output text 2>&1
@@ -62,7 +64,14 @@ generate_cover() {
 get_balance() {
   check_config
   
-  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_get_credits --output text 2>&1
+  mcporter call \
+    --stdio "npx" \
+    --stdio-arg "-y" \
+    --stdio-arg "@emit/xhs-cover-mcp-server" \
+    --env "XHS_COVER_API_URL=$API_URL" \
+    --env "XHS_COVER_API_KEY=$API_KEY" \
+    xhs_get_credits \
+    --output text 2>&1
 }
 
 # 获取历史
@@ -73,7 +82,15 @@ get_history() {
   
   info "获取最近 ${limit} 条记录..."
   
-  mcporter --config "$MCPORTER_CONFIG" call xhs-cover.xhs_get_history limit:"$limit" --output text 2>&1
+  mcporter call \
+    --stdio "npx" \
+    --stdio-arg "-y" \
+    --stdio-arg "@emit/xhs-cover-mcp-server" \
+    --env "XHS_COVER_API_URL=$API_URL" \
+    --env "XHS_COVER_API_KEY=$API_KEY" \
+    xhs_get_history \
+    limit:"$limit" \
+    --output text 2>&1
 }
 
 # 显示帮助
