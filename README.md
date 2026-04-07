@@ -23,18 +23,7 @@
 
 ## 快速开始
 
-### 1. 安装 xhscover CLI
-
-```bash
-curl -sL https://raw.githubusercontent.com/xwchris/xhscover-cli/main/xhscover -o /usr/local/bin/xhscover
-chmod +x /usr/local/bin/xhscover
-```
-
-### 2. 获取 API Key
-
-访问 [xhscover.cn/dashboard](https://xhscover.cn/dashboard) 注册并获取 API Key
-
-### 3. 安装技能
+### 1. 安装技能
 
 ```bash
 # 方法 1：从 GitHub 安装
@@ -45,7 +34,11 @@ git clone https://github.com/xwchris/xhs-cover-skill.git skills/xhs-cover
 clawhub install xhs-cover
 ```
 
-### 4. 配置环境变量
+### 2. 获取 API Key
+
+访问 [xhscover.cn/dashboard](https://xhscover.cn/dashboard) 注册并获取 API Key
+
+### 3. 配置环境变量
 
 在 `~/.openclaw/.env` 中添加：
 
@@ -69,16 +62,16 @@ XHS_COVER_API_KEY=xhs_your_api_key_here
 
 ```bash
 # 生成封面（默认 3:4 竖版）
-xhscover generate "5个习惯让你越来越自律"
+./scripts/xhs-cover.sh generate "5个习惯让你越来越自律"
 
 # 指定宽高比
-xhscover generate "今日份好心情" 1:1
+./scripts/xhs-cover.sh generate "今日份好心情" 1:1
 
 # 查询余额
-xhscover balance
+./scripts/xhs-cover.sh balance
 
 # 查看历史
-xhscover history 20
+./scripts/xhs-cover.sh history 20
 ```
 
 ## 支持的尺寸
@@ -95,14 +88,14 @@ xhscover history 20
 ```
 OpenClaw Agent
     ↓  读取 SKILL.md，识别意图
-xhs-cover.sh  →  xhscover CLI（纯 bash + curl）
+scripts/xhs-cover.sh（纯 bash + curl）
     ↓
 api.xhscover.cn REST API
     ↓
 Gemini AI → 生成封面图片
 ```
 
-相比 MCP 方案，CLI 方案**零 Node.js 依赖**，无需 mcporter 或 npm 包。
+零外部依赖，clone 即用。
 
 ## 数据安全
 

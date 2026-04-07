@@ -4,7 +4,7 @@ version: 2.0.0
 description: 生成小红书风格封面图片。使用场景：(1) 用户要求生成小红书封面 (2) 用户要求生成社交媒体封面图 (3) 用户为笔记/文章生成配图 (4) 用户询问 credit 余额或生成历史。
 requires:
   binaries:
-    - xhscover
+    - curl
   env:
     XHS_COVER_API_URL:
       description: API 地址
@@ -18,22 +18,17 @@ sendsDataTo:
 
 # 小红书封面生成器
 
-通过 CLI 工具 `xhscover` 生成小红书风格封面图片。
+通过 `scripts/xhs-cover.sh` 直接调用 REST API 生成小红书风格封面图片。零外部依赖，仅需 curl。
 
 > **注意**：本技能需要将您的 API Key 和封面文案发送到 xhscover.cn 服务。请确保您信任该服务后再使用。
 
 ## 环境要求
 
-- `xhscover` - 小红书封面生成 CLI（零依赖，仅需 curl）
+- `curl` - macOS/Linux 自带
 
 ## 快速配置
 
 ```bash
-# 1. 安装 xhscover CLI
-curl -sL https://raw.githubusercontent.com/xwchris/xhscover-cli/main/xhscover -o /usr/local/bin/xhscover
-chmod +x /usr/local/bin/xhscover
-
-# 2. 设置 API Key
 export XHS_COVER_API_KEY="xhs_your_api_key"  # 在 xhscover.cn/dashboard 获取
 ```
 
@@ -41,16 +36,16 @@ export XHS_COVER_API_KEY="xhs_your_api_key"  # 在 xhscover.cn/dashboard 获取
 
 ```bash
 # 生成封面（默认 3:4 竖版）
-xhscover generate "5个习惯让你越来越自律"
+./scripts/xhs-cover.sh generate "5个习惯让你越来越自律"
 
 # 指定宽高比
-xhscover generate "今日份好心情" 1:1
+./scripts/xhs-cover.sh generate "今日份好心情" 1:1
 
 # 查询余额
-xhscover balance
+./scripts/xhs-cover.sh balance
 
 # 查看历史
-xhscover history
+./scripts/xhs-cover.sh history
 ```
 
 ## 环境变量
@@ -73,11 +68,7 @@ xhscover history
 
 ## 数据流向
 
-本技能通过 `xhscover` CLI 直接调用 `api.xhscover.cn` REST API，将您的：
-- 封面文案
-- API Key
-
-发送到 `api.xhscover.cn` 进行处理。无需 Node.js 或 MCP 依赖。
+本技能通过 curl 直接调用 `api.xhscover.cn` REST API，将您的封面文案和 API Key 发送到 `api.xhscover.cn` 进行处理。无需 Node.js 或 MCP 依赖。
 
 ## 相关链接
 
