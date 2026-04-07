@@ -1,148 +1,24 @@
 #!/bin/bash
 # xhs-cover.sh - 小红书封面生成脚本
-# 使用 mcporter ad-hoc 模式调用 MCP server
+# 调用 xhscover CLI（零依赖，仅需 curl）
 
 set -e
 
-# 默认配置
-API_URL="${XHS_COVER_API_URL:-https://api.xhscover.cn}"
-API_KEY="${XHS_COVER_API_KEY:-}"
+# 查找 xhscover：PATH > 本地安装
+XHSCOVER=""
+if command -v xhscover &>/dev/null; then
+  XHSCOVER="xhscover"
+elif [ -x "$HOME/.local/bin/xhscover" ]; then
+  XHSCOVER="$HOME/.local/bin/xhscover"
+elif [ -x "/usr/local/bin/xhscover" ]; then
+  XHSCOVER="/usr/local/bin/xhscover"
+fi
 
-# 颜色输出
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
-
-error() {
-  echo -e "${RED}错误: $1${NC}" >&2
+if [ -z "$XHSCOVER" ]; then
+  echo "错误: 未找到 xhscover 命令" >&2
+  echo "请先安装: curl -sL https://raw.githubusercontent.com/xwchris/xhscover-cli/main/xhscover -o /usr/local/bin/xhscover && chmod +x /usr/local/bin/xhscover" >&2
   exit 1
-}
+fi
 
-success() {
-  echo -e "${GREEN}$1${NC}"
-}
-
-info() {
-  echo -e "$1"
-}
-
-check_config() {
-  if [ -z "$API_KEY" ]; then
-    error "请设置 XHS_COVER_API_KEY 环境变量\n  export XHS_COVER_API_KEY=\"xhs_your_api_key\"\n  在 https://xhscover.cn/dashboard 获取"
-  fi
-}
-
-# 生成封面
-generate_cover() {
-  local text="$1"
-  local ratio="${2:-3:4}"
-  
-  if [ -z "$text" ]; then
-    error "请提供封面文案\n  用法: $0 generate <文案> [宽高比]"
-  fi
-  
-  check_config
-  
-  info "生成封面: ${YELLOW}${text}${NC}"
-  info "宽高比: ${ratio}"
-  info "..."
-  
-  mcporter call \
-    --stdio "npx" \
-    --stdio-arg "-y" \
-    --stdio-arg "@emit/xhs-cover-mcp-server" \
-    --env "XHS_COVER_API_URL=$API_URL" \
-    --env "XHS_COVER_API_KEY=$API_KEY" \
-    xhs_generate_cover \
-    text:"$text" \
-    aspectRatio:"$ratio" \
-    --output text 2>&1
-}
-
-# 查询余额
-get_balance() {
-  check_config
-  
-  mcporter call \
-    --stdio "npx" \
-    --stdio-arg "-y" \
-    --stdio-arg "@emit/xhs-cover-mcp-server" \
-    --env "XHS_COVER_API_URL=$API_URL" \
-    --env "XHS_COVER_API_KEY=$API_KEY" \
-    xhs_get_credits \
-    --output text 2>&1
-}
-
-# 获取历史
-get_history() {
-  local limit="${1:-10}"
-  
-  check_config
-  
-  info "获取最近 ${limit} 条记录..."
-  
-  mcporter call \
-    --stdio "npx" \
-    --stdio-arg "-y" \
-    --stdio-arg "@emit/xhs-cover-mcp-server" \
-    --env "XHS_COVER_API_URL=$API_URL" \
-    --env "XHS_COVER_API_KEY=$API_KEY" \
-    xhs_get_history \
-    limit:"$limit" \
-    --output text 2>&1
-}
-
-# 显示帮助
-show_help() {
-  cat << EOF
-小红书封面生成器
-
-用法:
-  $0 generate <文案> [宽高比]   生成封面
-  $0 balance                    查询余额
-  $0 history [数量]             获取历史记录
-  $0 help                       显示帮助
-
-环境变量:
-  XHS_COVER_API_URL   API 地址 (默认: https://api.xhscover.cn)
-  XHS_COVER_API_KEY   API 密钥 (在 xhscover.cn/dashboard 获取)
-
-宽高比:
-  3:4   小红书标准竖版 (默认)
-  9:16  超长竖版
-  1:1   正方形
-  16:9  横版
-
-示例:
-  $0 generate "5个习惯让你越来越自律"
-  $0 generate "今日份好心情" 1:1
-  $0 balance
-  $0 history 20
-
-EOF
-}
-
-# 主入口
-case "${1:-}" in
-  generate)
-    generate_cover "$2" "$3"
-    ;;
-  balance|credits)
-    get_balance
-    ;;
-  history)
-    get_history "${2:-10}"
-    ;;
-  help|--help|-h)
-    show_help
-    ;;
-  *)
-    if [ -n "$1" ]; then
-      # 如果只提供一个参数，当作文案处理
-      generate_cover "$1" "$2"
-    else
-      show_help
-    fi
-    ;;
-esac
+# 透传所有参数给 xhscover
+"$XHSCOVER" "$@"
