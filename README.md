@@ -7,6 +7,7 @@
 一句话生成精美的小红书风格封面图
 
 [![OpenClaw Skill](https://img.shields.io/badge/OpenClaw-Skill-blue)](https://openclaw.ai)
+[![npm version](https://img.shields.io/npm/v/xhscover.svg)](https://www.npmjs.com/package/xhscover)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 </div>
@@ -19,7 +20,7 @@
 - **多种比例** - 支持 3:4、9:16、1:1、16:9 等常用比例
 - **余额查询** - 随时查看剩余生成次数
 - **历史记录** - 查看之前生成的封面
-- **零依赖** - 仅需 curl，无需 Node.js 或 MCP
+- **一键注册** - `npx xhscover setup` 即可开始使用
 
 ## 快速开始
 
@@ -34,18 +35,15 @@ git clone https://github.com/xwchris/xhs-cover-skill.git skills/xhs-cover
 clawhub install xhs-cover
 ```
 
-### 2. 获取 API Key
+### 2. 配置（自动引导）
 
-访问 [xhscover.cn/dashboard](https://xhscover.cn/dashboard) 注册并获取 API Key
-
-### 3. 配置环境变量
-
-在 `~/.openclaw/.env` 中添加：
+首次使用时自动引导注册：
 
 ```bash
-XHS_COVER_API_URL=https://api.xhscover.cn
-XHS_COVER_API_KEY=xhs_your_api_key_here
+npx xhscover setup
 ```
+
+注册即获 10 个免费积分，API Key 自动保存到 `~/.xhscover`，无需手动配置。
 
 ## 使用示例
 
@@ -62,16 +60,16 @@ XHS_COVER_API_KEY=xhs_your_api_key_here
 
 ```bash
 # 生成封面（默认 3:4 竖版）
-./scripts/xhs-cover.sh generate "5个习惯让你越来越自律"
+npx xhscover generate "5个习惯让你越来越自律"
 
 # 指定宽高比
-./scripts/xhs-cover.sh generate "今日份好心情" 1:1
+npx xhscover generate "今日份好心情" 1:1
 
 # 查询余额
-./scripts/xhs-cover.sh balance
+npx xhscover balance
 
 # 查看历史
-./scripts/xhs-cover.sh history 20
+npx xhscover history 20
 ```
 
 ## 支持的尺寸
@@ -88,14 +86,14 @@ XHS_COVER_API_KEY=xhs_your_api_key_here
 ```
 OpenClaw Agent
     ↓  读取 SKILL.md，识别意图
-scripts/xhs-cover.sh（纯 bash + curl）
+npx xhscover（npm 包，Node.js）
     ↓
 api.xhscover.cn REST API
     ↓
 Gemini AI → 生成封面图片
 ```
 
-零外部依赖，clone 即用。
+跨平台支持，Node.js >= 18 即可。
 
 ## 数据安全
 
@@ -109,6 +107,7 @@ Gemini AI → 生成封面图片
 
 - 官网：[xhscover.cn](https://xhscover.cn)
 - CLI 工具：[github.com/xwchris/xhscover-cli](https://github.com/xwchris/xhscover-cli)
+- npm 包：[npmjs.com/package/xhscover](https://www.npmjs.com/package/xhscover)
 - MCP Server：[github.com/xwchris/xhs-cover-mcp](https://github.com/xwchris/xhs-cover-mcp)
 - OpenClaw：[openclaw.ai](https://openclaw.ai)
 
