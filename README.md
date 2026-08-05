@@ -43,7 +43,7 @@ clawhub install xhs-cover
 npx xhscover setup
 ```
 
-注册即获 10 个免费积分，API Key 自动保存到 `~/.xhscover`，无需手动配置。
+新用户注册即获 30 个积分，每张封面消耗 10 个积分，可免费生成 3 次。API Key 自动保存到 `~/.xhscover`，无需手动配置。
 
 ## 使用示例
 
